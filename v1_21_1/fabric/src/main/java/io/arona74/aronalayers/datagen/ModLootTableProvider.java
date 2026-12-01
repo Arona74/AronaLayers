@@ -9,6 +9,7 @@ import io.arona74.aronalayers.block.ModBlocks;
 import io.arona74.aronalayers.registry.Args;
 import io.arona74.aronalayers.registry.DatagenArgs;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -21,10 +22,17 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePrope
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 
 public class ModLootTableProvider extends FabricBlockLootTableProvider {
 	public ModLootTableProvider(FabricDataOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
 		super(dataOutput, registryLookup);
+	}
+
+	// Loot tables of other mods' layers carry NeoForge load conditions too (see NeoForgeConditionsOutput).
+	@Override
+	public CompletableFuture<?> run(CachedOutput writer) {
+		return super.run(NeoForgeConditionsOutput.wrap(writer));
 	}
 
 	@Override
@@ -33,7 +41,10 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
 			if (Args.DATAGEN_ARGS.containsKey(block)) {
 				DatagenArgs datagenArgs = Args.DATAGEN_ARGS.get(block);
 
-				if (block instanceof LayerBlock && datagenArgs.needsSilkTouch) {
+				if (datagenArgs.requiredMod != null) {
+					// A layer of another mod's block: its loot table only loads with that mod.
+					withConditions(ResourceConditions.allModsLoaded(datagenArgs.requiredMod)).add(block, layerDrops(block));
+				} else if (block instanceof LayerBlock && datagenArgs.needsSilkTouch) {
 					add(block, silkTouchDrops(block));
 				} else if (block instanceof LayerBlock) {
 					add(block, layerDrops(block));

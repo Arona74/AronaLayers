@@ -52,6 +52,19 @@ public class ModBlockStateModelGenerator {
 		bsmg.delegateItemModel(layerBlock, id);
 	}
 
+	/** A grass layer of another mod's grass block (see ModModels.GRASS_LAYER_2). */
+	public static void registerGrassLayerBlock(Block layerBlock, Block fullBlock, BlockModelGenerators bsmg, TextureMapping textureMap) {
+		ResourceLocation id = ModModels.GRASS_LAYER_2.create(layerBlock, textureMap, bsmg.modelOutput);
+		ResourceLocation id2 = ModModels.GRASS_LAYER_4.create(layerBlock, textureMap, bsmg.modelOutput);
+		ResourceLocation id3 = ModModels.GRASS_LAYER_6.create(layerBlock, textureMap, bsmg.modelOutput);
+		ResourceLocation id4 = ModModels.GRASS_LAYER_8.create(layerBlock, textureMap, bsmg.modelOutput);
+		ResourceLocation id5 = ModModels.GRASS_LAYER_10.create(layerBlock, textureMap, bsmg.modelOutput);
+		ResourceLocation id6 = ModModels.GRASS_LAYER_12.create(layerBlock, textureMap, bsmg.modelOutput);
+		ResourceLocation id7 = ModModels.GRASS_LAYER_14.create(layerBlock, textureMap, bsmg.modelOutput);
+		bsmg.blockStateOutput.accept(createLayerBlockState(layerBlock, id, id2, id3, id4, id5, id6, id7, ModelLocationUtils.getModelLocation(fullBlock)));
+		bsmg.delegateItemModel(layerBlock, id);
+	}
+
 	public static void registerLayerBlockY15(Block layerBlock, Block fullBlock, BlockModelGenerators bsmg, TextureMapping textureMap) {
 		ResourceLocation id = ModModels.LAYER_1.create(layerBlock, textureMap, bsmg.modelOutput);
 		ResourceLocation id2 = ModModels.LAYER_3.create(layerBlock, textureMap, bsmg.modelOutput);

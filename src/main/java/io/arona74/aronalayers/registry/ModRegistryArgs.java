@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 
 import io.arona74.aronalayers.block.Layer3DBlock;
 import io.arona74.aronalayers.block.ModBlocks;
+import io.arona74.aronalayers.modcompat.ModdedLayers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 
@@ -162,6 +163,14 @@ public final class ModRegistryArgs {
 		putInRegistryArgs(ModBlocks.DRIED_KELP_LAYER, new RegistryArgs().fuel(RegistryArgs.FUEL_DRIED_KELP_BLOCK).flammable(30, 60));
 		putInRegistryArgs(ModBlocks.HAY_LAYER, new RegistryArgs().flammable(60, 20));
 		putInRegistryArgs(ModBlocks.TARGET_LAYER, new RegistryArgs().flammable(15, 20));
+
+		// Other mods' grass layers are tinted (top and side overlay) and cut out like the grass layer.
+		// None of these layers burn: like the vanilla layers, they only would if their full block did.
+		ModdedLayers.registered().forEach((layer, block) -> {
+			if (layer.grass()) {
+				putInRegistryArgs(block, new RegistryArgs().transparent().grassTinted());
+			}
+		});
 
 		register3DLayerArgs();
 	}

@@ -58,7 +58,7 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 		BuiltInRegistries.BLOCK.stream().filter(AronaLayers::isNamespaced).forEach(block -> {
 			ResourceLocation identifier = BuiltInRegistries.BLOCK.getKey(block);
 			if (block instanceof LayerBlock && Args.DATAGEN_ARGS.containsKey(block)) {
-				getOrCreateRawBuilder(ModTags.LAYERS).addElement(identifier);
+				addLayer(ModTags.LAYERS, identifier, Args.DATAGEN_ARGS.get(block));
 				addInheritedTags(identifier, Args.DATAGEN_ARGS.get(block), inheritedTags, tierMembers);
 			} else if (block instanceof Layer3DBlock layer3D && Args.DATAGEN_ARGS.containsKey(layer3D.getBaseLayer())) {
 				// A 3D layer is mined like its base layer.
@@ -76,7 +76,7 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
 	private void addInheritedTags(ResourceLocation identifier, DatagenArgs args, List<TagKey<Block>> inheritedTags, List<Set<ResourceLocation>> tierMembers) {
 		for (TagKey<Block> blockTagKey : args.blockTags) {
-			getOrCreateRawBuilder(blockTagKey).addElement(identifier);
+			addLayer(blockTagKey, identifier, args);
 		}
 
 		if (args.parentBlock != null) {
@@ -84,9 +84,19 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
 			for (int i = 0; i < inheritedTags.size(); i++) {
 				if (tierMembers.get(i).contains(parent)) {
-					getOrCreateRawBuilder(inheritedTags.get(i)).addElement(identifier);
+					addLayer(inheritedTags.get(i), identifier, args);
 				}
 			}
+		}
+	}
+
+	// A layer of another mod's block is only registered with that mod: an optional entry, so the
+	// tag still loads without it.
+	private void addLayer(TagKey<Block> tag, ResourceLocation identifier, DatagenArgs args) {
+		if (args.requiredMod == null) {
+			getOrCreateRawBuilder(tag).addElement(identifier);
+		} else {
+			getOrCreateRawBuilder(tag).addOptionalElement(identifier);
 		}
 	}
 

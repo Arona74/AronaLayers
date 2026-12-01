@@ -5,6 +5,7 @@ import io.arona74.aronalayers.platform.Platform;
 import io.arona74.aronalayers.AronaLayers;
 import io.arona74.aronalayers.block.Layer3DBlock;
 import io.arona74.aronalayers.block.ModBlocks;
+import io.arona74.aronalayers.modcompat.ModdedLayers;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -442,6 +443,9 @@ public class ModItemGroups {
 						entries.accept(ModBlocks.SCULK_LAYER);
 						entries.accept(ModBlocks.BEDROCK_LAYER);
 						entries.accept(ModBlocks.TARGET_LAYER);
+
+						// Layers of other mods' blocks, when those mods are loaded.
+						ModdedLayers.registered().values().forEach(entries::accept);
 					}).build());
 
 	public static final CreativeModeTab LAYERS_3D_TAB = Compat.registerTab("3d_layers",

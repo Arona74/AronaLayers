@@ -34,6 +34,62 @@
     "aronalayers:soul_sand_layer",
     "aronalayers:soul_soil_layer",
     "aronalayers:snow_3d_layer",
-    "aronalayers:coarse_dirt_3d_layer"
+    "aronalayers:coarse_dirt_3d_layer",
+    {
+      "id": "aronalayers:sandy_soil_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:pink_sand_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:alpha_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:peat_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:silt_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:peat_dirt_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:peat_coarse_dirt_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:peat_podzol_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:peat_mud_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:silt_dirt_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:silt_coarse_dirt_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:silt_podzol_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:ashen_dirt_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:ash_layer",
+      "required": false
+    }
   ]
 }

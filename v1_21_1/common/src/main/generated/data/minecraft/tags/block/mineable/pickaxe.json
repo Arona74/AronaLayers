@@ -268,6 +268,118 @@
     "aronalayers:nether_gold_ore_3d_layer",
     "aronalayers:nether_quartz_ore_3d_layer",
     "aronalayers:ancient_debris_3d_layer",
+    {
+      "id": "aronalayers:pink_sandstone_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:travertine_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:white_chalk_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:white_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:light_gray_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:gray_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:black_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:brown_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:red_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:orange_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:yellow_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:lime_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:green_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:cyan_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:light_blue_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:blue_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:purple_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:magenta_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:pink_kaolin_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chalk_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:argillite_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:stone_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:deepslate_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chalk_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:argillite_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:mossy_stone_layer",
+      "required": false
+    },
     "aronalayers:zinc_ore_layer",
     "aronalayers:deepslate_zinc_ore_layer"
   ]

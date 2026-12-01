@@ -34,6 +34,7 @@ public class ConfigLoader {
         Path externalConfigPath = CONFIG_DIR.resolve(configFileName);
         if (Files.exists(externalConfigPath)) {
             try {
+                addModdedDefaults(externalConfigPath, configFileName, "mappings");
                 mappings = loadMappingsFromFile(externalConfigPath);
                 AronaLayersGen.LOGGER.info("Loaded mappings from external config: {}", externalConfigPath);
                 return mappings;
@@ -54,6 +55,113 @@ public class ConfigLoader {
         }
 
         return mappings;
+    }
+
+    /** Key of the list, in a config file, of the other mods' default entries already added to it. */
+    private static final String ADDED_KEY = "_added_mod_defaults";
+
+    /**
+     * Adds to an existing config file the default entries for other mods' blocks (ids outside
+     * minecraft:) that a newer version of this mod ships and the file lacks, so that support for
+     * a new mod reaches players who already have the file. Each one is added once: the ids added
+     * (present or added) are listed in the file, and an entry the player deletes afterwards stays deleted.
+     *
+     * @param section "mappings" (an object of id to layer id) or "plants" (an array of ids)
+     */
+    public static void addModdedDefaults(String configFileName, String section) {
+        Path file = CONFIG_DIR.resolve(configFileName);
+        if (Files.exists(file)) {
+            addModdedDefaults(file, configFileName, section);
+        }
+    }
+
+    private static void addModdedDefaults(Path file, String resourceName, String section) {
+        try {
+            JsonObject defaults;
+            InputStream inputStream = ConfigLoader.class.getClassLoader().getResourceAsStream(resourceName);
+            if (inputStream == null) {
+                return;
+            }
+            try (Reader reader = new InputStreamReader(inputStream)) {
+                defaults = GSON.fromJson(reader, JsonObject.class);
+            }
+
+            JsonObject root;
+            try (Reader reader = Files.newBufferedReader(file)) {
+                root = GSON.fromJson(reader, JsonObject.class);
+            }
+            if (root == null || defaults == null || !defaults.has(section)) {
+                return;
+            }
+
+            JsonArray added = root.has(ADDED_KEY) && root.get(ADDED_KEY).isJsonArray() ? root.getAsJsonArray(ADDED_KEY) : new JsonArray();
+            java.util.Set<String> alreadyAdded = new java.util.HashSet<>();
+            added.forEach(element -> alreadyAdded.add(element.getAsString()));
+            // Other mods' default ids this file had not seen yet, and those of them it lacked.
+            List<String> seenIds = new ArrayList<>();
+            List<String> newIds = new ArrayList<>();
+
+            if (section.equals("mappings")) {
+                // Files written by older versions may lack the object: then they had no mappings to keep.
+                JsonObject mappings = root.has("mappings") && root.get("mappings").isJsonObject() ? root.getAsJsonObject("mappings") : null;
+                if (mappings == null) {
+                    return;
+                }
+                for (Map.Entry<String, com.google.gson.JsonElement> entry : defaults.getAsJsonObject("mappings").entrySet()) {
+                    String id = entry.getKey();
+                    if (!id.startsWith("minecraft:") && !alreadyAdded.contains(id)) {
+                        seenIds.add(id);
+                        if (!mappings.has(id)) {
+                            mappings.add(id, entry.getValue());
+                            newIds.add(id);
+                        }
+                    }
+                }
+            } else {
+                // A plant file written by an older version holds a "mappings" object whose keys are
+                // the plants (see PlantMappingRegistry): new plants go in as keys there.
+                JsonArray plants = root.has("plants") && root.get("plants").isJsonArray() ? root.getAsJsonArray("plants") : null;
+                JsonObject oldFormat = plants == null && root.has("mappings") && root.get("mappings").isJsonObject() ? root.getAsJsonObject("mappings") : null;
+                if (plants == null && oldFormat == null) {
+                    return;
+                }
+                java.util.Set<String> present = new java.util.HashSet<>();
+                if (plants != null) {
+                    plants.forEach(element -> present.add(element.getAsString()));
+                } else {
+                    present.addAll(oldFormat.keySet());
+                }
+                for (com.google.gson.JsonElement element : defaults.getAsJsonArray("plants")) {
+                    String id = element.getAsString();
+                    if (!id.startsWith("minecraft:") && !alreadyAdded.contains(id)) {
+                        seenIds.add(id);
+                        if (!present.contains(id)) {
+                            if (plants != null) {
+                                plants.add(id);
+                            } else {
+                                oldFormat.addProperty(id, id);
+                            }
+                            newIds.add(id);
+                        }
+                    }
+                }
+            }
+
+            if (seenIds.isEmpty()) {
+                return;
+            }
+
+            seenIds.forEach(added::add);
+            root.add(ADDED_KEY, added);
+            try (Writer writer = Files.newBufferedWriter(file)) {
+                GSON.toJson(root, writer);
+            }
+            if (!newIds.isEmpty()) {
+                AronaLayersGen.LOGGER.info("Added {} new default entries for other mods' blocks to {}", newIds.size(), file);
+            }
+        } catch (IOException | RuntimeException e) {
+            AronaLayersGen.LOGGER.error("Could not add the new default entries to {}", file, e);
+        }
     }
 
     private static Map<String, String> loadMappingsFromFile(Path filePath) throws IOException {

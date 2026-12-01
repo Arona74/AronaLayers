@@ -2,6 +2,18 @@
   "values": [
     "aronalayers:grass_layer",
     "aronalayers:mud_layer",
-    "aronalayers:muddy_mangrove_roots_layer"
+    "aronalayers:muddy_mangrove_roots_layer",
+    {
+      "id": "aronalayers:peat_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:silt_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:peat_mud_layer",
+      "required": false
+    }
   ]
 }

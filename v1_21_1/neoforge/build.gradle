@@ -56,6 +56,33 @@ tasks.named('runServer', JavaExec) {
 	standardInput = System.in
 }
 
+// Other mods whose blocks get layers (modcompat.ModdedLayers), from the root libs/ folder (not in
+// git). Opt-in: `-PcompatMods` puts them in run/mods for runClient/runServer; without it they are
+// taken out again, so the usual test runs don't change.
+def compatModJars = [
+	'natures_spirit-2.3.2-1.21.1.jar',
+	'regions-unexplored-0.6.3-neoforge-21.1.jar',
+	'lithostitched-1.8.1-neoforge-21.1.jar', // needed by Regions Unexplored
+].collect { rootProject.file("libs/${it}") }
+
+tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
+	doFirst {
+		def modsDir = file('run/mods')
+		if (project.hasProperty('compatMods')) {
+			def missing = compatModJars.findAll { !it.exists() }
+			if (!missing.isEmpty()) {
+				throw new GradleException("-PcompatMods needs these mods in libs/: ${missing*.name}")
+			}
+			copy {
+				from compatModJars
+				into modsDir
+			}
+		} else {
+			compatModJars.each { new File(modsDir, it.name).delete() }
+		}
+	}
+}
+
 processResources {
 	inputs.property 'version', project.version
 	filesMatching('META-INF/neoforge.mods.toml') {

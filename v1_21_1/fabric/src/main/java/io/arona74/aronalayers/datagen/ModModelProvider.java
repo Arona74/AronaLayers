@@ -7,6 +7,7 @@ import io.arona74.aronalayers.block.ModBlocks;
 import io.arona74.aronalayers.item.ModItems;
 import io.arona74.aronalayers.registry.Args;
 import io.arona74.aronalayers.registry.DatagenArgs;
+import io.arona74.aronalayers.util.ModModels;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.models.BlockModelGenerators;
 import net.minecraft.data.models.ItemModelGenerators;
@@ -26,6 +27,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
 
 import java.util.Optional;
 
+import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerGrassLayerBlock;
 import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerLayer3DBlock;
 import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerLayer3DTemplates;
 import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerLayerBlock;
@@ -46,7 +48,9 @@ public class ModModelProvider extends FabricModelProvider {
 				DatagenArgs args = Args.DATAGEN_ARGS.get(block);
 
 				if (args.textureMap != null) {
-					if (block instanceof LayerBlock && args.y15 && args.fullTextureBlock != null) {
+					if (block instanceof LayerBlock && args.textureMap.slots().containsKey("overlay")) {
+						registerGrassLayerBlock(block, args.fullTextureBlock, bsmg, textures(args.textureMap));
+					} else if (block instanceof LayerBlock && args.y15 && args.fullTextureBlock != null) {
 						registerLayerBlockY15(block, args.fullTextureBlock, bsmg, textures(args.textureMap));
 					} else if (block instanceof LayerBlock && args.y15 && args.parentBlock != null) {
 						registerLayerBlockY15(block, args.parentBlock, bsmg, textures(args.textureMap));
@@ -76,6 +80,7 @@ public class ModModelProvider extends FabricModelProvider {
 			case "top" -> TextureSlot.TOP;
 			case "side" -> TextureSlot.SIDE;
 			case "bottom" -> TextureSlot.BOTTOM;
+			case "overlay" -> ModModels.OVERLAY;
 			default -> throw new IllegalArgumentException("Unknown texture slot " + slot);
 		}, ResourceLocation.parse(id)));
 		return mapping;

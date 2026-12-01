@@ -1,5 +1,7 @@
 {
   "values": [
-    "aronalayers:clay_layer"
+    "aronalayers:clay_layer",
+    "aronalayers:calcite_layer",
+    "aronalayers:calcite_3d_layer"
   ]
 }

@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import io.arona74.aronalayers.block.ModBlocks;
 import io.arona74.aronalayers.item.ModItemGroups;
 import io.arona74.aronalayers.item.ModItems;
+import io.arona74.aronalayers.modcompat.ModdedLayers;
 import io.arona74.aronalayers.platform.Platform;
 import io.arona74.aronalayers.registry.ModRegistries;
 import io.arona74.aronalayers.registry.ModRegistryArgs;
@@ -28,6 +29,7 @@ public final class AronaLayers {
 
 	public static void init() {
 		ModBlocks.registerModBlocks();
+		ModdedLayers.register();
 		ModItemGroups.registerItemGroups();
 		ModItems.registerModItems();
 

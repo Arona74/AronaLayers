@@ -26,6 +26,7 @@ public class PlantMappingRegistry {
     }
 
     private void load() {
+        ConfigLoader.addModdedDefaults("plant_mappings.json", "plants");
         JsonObject root = ConfigLoader.loadJsonObject("plant_mappings.json");
         Set<String> ids = new LinkedHashSet<>();
         if (root != null && root.has("plants") && root.get("plants").isJsonArray()) {
@@ -46,7 +47,12 @@ public class PlantMappingRegistry {
 
             Block plant = Compat.blockFromId(plantId);
             if (plant == Blocks.AIR) {
-                AronaLayersGen.LOGGER.warn("Vanilla plant not found: {}", id);
+                // Other mods' plants ship by default; their mod being absent is normal.
+                if (plantId.startsWith("minecraft:")) {
+                    AronaLayersGen.LOGGER.warn("Vanilla plant not found: {}", id);
+                } else {
+                    AronaLayersGen.LOGGER.debug("Skipping plant {} (its mod is not installed)", id);
+                }
                 continue;
             }
 

@@ -21,6 +21,9 @@ public class DatagenArgs {
 	public Integer itemTint;
 	public Boolean grassItemTint = false;
 	public ArrayList<Block> stonecuttingInput = new ArrayList<>();
+	// The mod a layer of another mod's block needs: its recipes and loot table only load with it,
+	// and its tag entries are optional. Null for vanilla blocks.
+	public String requiredMod;
 
 	public DatagenArgs() {
 	}
@@ -69,6 +72,19 @@ public class DatagenArgs {
 	public DatagenArgs parentBlock(String parentBlock, String fullTextureBlock) {
 		this.parentBlock = Compat.vanillaBlock(parentBlock);
 		this.fullTextureBlock = Compat.vanillaBlock(fullTextureBlock);
+		return this;
+	}
+
+	/** The parent is another mod's block, given by full id: data for this layer only loads with that mod. */
+	public DatagenArgs moddedParentBlock(String modId, String fullBlockId) {
+		this.requiredMod = modId;
+		this.parentBlock = io.arona74.aronalayers.gen.Compat.blockFromId(fullBlockId);
+
+		if (this.parentBlock == net.minecraft.world.level.block.Blocks.AIR) {
+			throw new IllegalStateException("No block " + fullBlockId + " although " + modId + " is loaded");
+		}
+
+		this.fullTextureBlock = this.parentBlock;
 		return this;
 	}
 

@@ -21,6 +21,10 @@
     "aronalayers:sculk_layer",
     "aronalayers:bedrock_layer",
     "aronalayers:target_layer",
-    "aronalayers:moss_3d_layer"
+    "aronalayers:moss_3d_layer",
+    {
+      "id": "aronalayers:red_moss_layer",
+      "required": false
+    }
   ]
 }

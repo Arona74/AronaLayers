@@ -5,6 +5,7 @@ import io.arona74.aronalayers.block.LayerBlock;
 import io.arona74.aronalayers.registry.Args;
 import io.arona74.aronalayers.registry.DatagenArgs;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 
 /**
  * Generates the "8 layers -> 1 full block" recipes into the built-in
@@ -37,13 +39,21 @@ public class ModReverseRecipeProvider extends FabricRecipeProvider {
 				.save(exporter, ResourceLocation.fromNamespaceAndPath(AronaLayers.MOD_ID, fullBlockName + "_from_" + layerName));
 	}
 
+	// Recipes of other mods' layers carry NeoForge load conditions too (see NeoForgeConditionsOutput).
+	@Override
+	public CompletableFuture<?> run(CachedOutput writer, HolderLookup.Provider registries) {
+		return super.run(NeoForgeConditionsOutput.wrap(writer), registries);
+	}
+
 	@Override
 	public void buildRecipes(RecipeOutput exporter) {
 		BuiltInRegistries.BLOCK.stream().filter(AronaLayers::isNamespaced).forEach(block -> {
 			DatagenArgs args = Args.DATAGEN_ARGS.get(block);
 
 			if (block instanceof LayerBlock && args != null && args.parentBlock != null) {
-				offerReverseRecipe(exporter, block, args.parentBlock);
+				// A layer of another mod's block: its recipe only loads with that mod.
+				offerReverseRecipe(args.requiredMod == null ? exporter
+						: withConditions(exporter, ResourceConditions.allModsLoaded(args.requiredMod)), block, args.parentBlock);
 			}
 		});
 	}

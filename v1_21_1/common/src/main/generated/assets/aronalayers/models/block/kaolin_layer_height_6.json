@@ -1,0 +1,8 @@
+{
+  "parent": "aronalayers:blockmodels/layer_height_6",
+  "textures": {
+    "bottom": "natures_spirit:block/kaolin",
+    "side": "natures_spirit:block/kaolin",
+    "top": "natures_spirit:block/kaolin"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "aronalayers:blockmodels/grass_layer_height_6",
+  "textures": {
+    "bottom": "regions_unexplored:block/chalk",
+    "overlay": "regions_unexplored:block/ru_grass_block_side_overlay",
+    "side": "regions_unexplored:block/chalk_grass_side",
+    "top": "regions_unexplored:block/ru_grass_block_top"
+  }
+}

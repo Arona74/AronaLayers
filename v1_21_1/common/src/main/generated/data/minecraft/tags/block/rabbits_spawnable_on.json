@@ -1,8 +1,51 @@
 {
   "values": [
     "aronalayers:grass_layer",
+    "aronalayers:podzol_layer",
+    "aronalayers:coarse_dirt_layer",
     "aronalayers:sand_layer",
     "aronalayers:snow_layer",
-    "aronalayers:snow_3d_layer"
+    "aronalayers:snow_3d_layer",
+    "aronalayers:coarse_dirt_3d_layer",
+    {
+      "id": "aronalayers:alpha_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:peat_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:silt_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:peat_dirt_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:peat_coarse_dirt_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:peat_podzol_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:peat_mud_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:silt_dirt_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:silt_coarse_dirt_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:silt_podzol_layer",
+      "required": false
+    }
   ]
 }

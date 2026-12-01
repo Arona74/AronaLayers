@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 import io.arona74.aronalayers.block.ModBlocks;
+import io.arona74.aronalayers.modcompat.ModdedLayers;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 
@@ -405,5 +406,21 @@ public final class Args {
 		putInDatagenArgs(ModBlocks.SCULK_LAYER, new DatagenArgs().blockTags(BlockTags.MINEABLE_WITH_HOE).parentBlock("sculk").textureMap(Textures.all("sculk")));
 		putInDatagenArgs(ModBlocks.BEDROCK_LAYER, new DatagenArgs().blockTags(BlockTags.MINEABLE_WITH_HOE).parentBlock("bedrock").textureMap(Textures.all("bedrock")));
 		putInDatagenArgs(ModBlocks.TARGET_LAYER, new DatagenArgs().blockTags(BlockTags.MINEABLE_WITH_HOE).parentBlock("target").textureMap(sideAndTopForEnds("target")));
+
+		// Layers of other mods' blocks: only those whose mod is loaded in this datagen run.
+		ModdedLayers.registered().forEach((layer, block) -> {
+			DatagenArgs args = new DatagenArgs().moddedParentBlock(layer.modId(), layer.fullBlockId()).textureMap(layer.textures());
+			args.blockTags.addAll(layer.toolTags());
+
+			if (layer.grass()) {
+				args.grassItemTint();
+			}
+
+			if (layer.stonecutting()) {
+				args.stonecutting();
+			}
+
+			putInDatagenArgs(block, args);
+		});
 	}
 }

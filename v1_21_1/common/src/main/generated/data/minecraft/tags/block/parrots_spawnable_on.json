@@ -50,6 +50,14 @@
     "aronalayers:mangrove_leaves_layer",
     "aronalayers:cherry_leaves_layer",
     "aronalayers:azalea_leaves_layer",
-    "aronalayers:flowering_azalea_leaves_layer"
+    "aronalayers:flowering_azalea_leaves_layer",
+    {
+      "id": "aronalayers:peat_grass_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:silt_grass_layer",
+      "required": false
+    }
   ]
 }
