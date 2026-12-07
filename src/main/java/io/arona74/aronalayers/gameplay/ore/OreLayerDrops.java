@@ -4,6 +4,7 @@ import io.arona74.aronalayers.block.ModBlocks;
 import io.arona74.aronalayers.gameplay.Compat;
 import io.arona74.aronalayers.gen.LayerConfig;
 import io.arona74.aronalayers.item.ModItems;
+import io.arona74.aronalayers.modcompat.ModdedLayers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -34,6 +35,8 @@ import java.util.Map;
  *   <li>Fortune applies as on the ore itself: the ore-drops multiplier for most, redstone's
  *       uniform bonus for redstone.</li>
  *   <li>Experience is one eighth of the ore's roll per layer, randomly rounded.</li>
+ *   <li>Other mods' ore layers (modcompat.ModdedLayers, e.g. Nature's Spirit's chert ores) drop
+ *       like the vanilla ore they stand for.</li>
  * </ul>
  *
  * Silk Touch keeps the loot table's drop (the layers themselves) so they can still be collected
@@ -69,6 +72,11 @@ public final class OreLayerDrops {
             put(new Ore(Items.LAPIS_LAZULI, 4, 9, false, Bonus.ORE_DROPS, 2, 5), ModBlocks.LAPIS_ORE_LAYER, ModBlocks.DEEPSLATE_LAPIS_ORE_LAYER);
             put(new Ore(Items.GOLD_NUGGET, 2, 6, false, Bonus.ORE_DROPS, 0, 1), ModBlocks.NETHER_GOLD_ORE_LAYER);
             put(new Ore(Items.QUARTZ, 1, 1, false, Bonus.ORE_DROPS, 2, 5), ModBlocks.NETHER_QUARTZ_ORE_LAYER);
+
+            // Other mods' ore layers (Nature's Spirit's chert ores) drop like the vanilla ore they stand for.
+            ModdedLayers.registered().forEach((layer, block) -> {
+                if (layer.dropsLike() != null) BY_BLOCK.put(block, BY_BLOCK.get(layer.dropsLike().get()));
+            });
         }
 
         private static void put(Ore ore, Block... layers) {

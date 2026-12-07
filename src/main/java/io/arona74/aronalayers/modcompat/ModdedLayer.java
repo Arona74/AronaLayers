@@ -25,8 +25,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
  * @param toolTags    mining tool tags (mineable/...)
  * @param grass       a grass block layer: tinted top and a tinted side overlay ("overlay" slot)
  * @param stonecutting whether the full block cuts into 8 layers in a stonecutter, like stone
+ * @param dropsLike    an ore layer: the vanilla ore layer whose small ore drops it shares
+ *                     (gameplay.ore.OreLayerDrops), or null
  */
 public record ModdedLayer(String modId, String name, String fullBlockId,
 		Function<BlockBehaviour.Properties, Block> factory, Supplier<BlockBehaviour.Properties> properties,
-		Textures textures, List<TagKey<Block>> toolTags, boolean grass, boolean stonecutting) {
+		Textures textures, List<TagKey<Block>> toolTags, boolean grass, boolean stonecutting, Supplier<Block> dropsLike) {
 }

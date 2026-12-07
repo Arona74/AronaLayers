@@ -54,6 +54,7 @@ public class ModClientRegistries {
 
 							return BiomeColors.getAverageGrassColor(world, pos);
 						}), block);
+						ColorProviderRegistry.ITEM.register((stack, tintIndex) -> grassItemColor(), block);
 					}
 
 					if (args.foliageTinted) {
@@ -64,9 +65,33 @@ public class ModClientRegistries {
 
 							return BiomeColors.getAverageFoliageColor(world, pos);
 						}), block);
+						int itemColor = foliageItemColor(identifier.getPath());
+						ColorProviderRegistry.ITEM.register((stack, tintIndex) -> itemColor, block);
 					}
 				}
 			}
 		});
+	}
+
+	// Item models carry no tint before 1.21.4: a tinted layer's item is grey without an item color.
+	// These are vanilla's grass block and leaves item colors.
+	// Read when drawn: the grass colormap is loaded after registration (black until then).
+	public static int grassItemColor() {
+		return 0xFF000000 | GrassColor.getDefaultColor();
+	}
+
+	public static int foliageItemColor(String path) {
+		int color;
+		if (path.startsWith("spruce_")) {
+			color = FoliageColor.getEvergreenColor();
+		} else if (path.startsWith("birch_")) {
+			color = FoliageColor.getBirchColor();
+		} else if (path.startsWith("mangrove_")) {
+			color = FoliageColor.getMangroveColor();
+		} else {
+			color = FoliageColor.getDefaultColor();
+		}
+
+		return 0xFF000000 | color;
 	}
 }

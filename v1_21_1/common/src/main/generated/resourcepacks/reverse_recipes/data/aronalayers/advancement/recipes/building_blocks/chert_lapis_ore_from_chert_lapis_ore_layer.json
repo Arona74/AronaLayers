@@ -1,0 +1,46 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "natures_spirit"
+      ]
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_chert_lapis_ore_layer": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aronalayers:chert_lapis_ore_layer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aronalayers:chert_lapis_ore_from_chert_lapis_ore_layer"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "natures_spirit"
+    }
+  ],
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_chert_lapis_ore_layer"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aronalayers:chert_lapis_ore_from_chert_lapis_ore_layer"
+    ]
+  }
+}

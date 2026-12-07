@@ -277,6 +277,38 @@
       "required": false
     },
     {
+      "id": "aronalayers:chert_coal_ore_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_iron_ore_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_copper_ore_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_gold_ore_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_redstone_ore_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_emerald_ore_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_lapis_ore_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_diamond_ore_layer",
+      "required": false
+    },
+    {
       "id": "aronalayers:travertine_layer",
       "required": false
     },

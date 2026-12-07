@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 
 import io.arona74.aronalayers.AronaLayers;
 import io.arona74.aronalayers.block.LayerBlock;
+import io.arona74.aronalayers.block.ModBlocks;
 import io.arona74.aronalayers.compat.Compat;
 import io.arona74.aronalayers.custom_blocks.FallingLayerBlock;
 import io.arona74.aronalayers.gen.platform.Platform;
@@ -55,6 +56,14 @@ public final class ModdedLayers {
 		add(ns, "red_moss_block", "red_moss_layer", LayerBlock::new, copyOf("moss_block"), all(ns, "red_moss_block"), HOE, false);
 		stone(ns, "chert", copyOf("stone"), new Textures()
 				.put("top", tex(ns, "chert_top")).put("side", tex(ns, "chert")).put("bottom", tex(ns, "chert_top")));
+		ore(ns, "chert_coal_ore", "coal_ore", () -> ModBlocks.COAL_ORE_LAYER);
+		ore(ns, "chert_iron_ore", "iron_ore", () -> ModBlocks.IRON_ORE_LAYER);
+		ore(ns, "chert_copper_ore", "copper_ore", () -> ModBlocks.COPPER_ORE_LAYER);
+		ore(ns, "chert_gold_ore", "gold_ore", () -> ModBlocks.GOLD_ORE_LAYER);
+		ore(ns, "chert_redstone_ore", "redstone_ore", () -> ModBlocks.REDSTONE_ORE_LAYER);
+		ore(ns, "chert_emerald_ore", "emerald_ore", () -> ModBlocks.EMERALD_ORE_LAYER);
+		ore(ns, "chert_lapis_ore", "lapis_ore", () -> ModBlocks.LAPIS_ORE_LAYER);
+		ore(ns, "chert_diamond_ore", "diamond_ore", () -> ModBlocks.DIAMOND_ORE_LAYER);
 		stone(ns, "travertine", copyOf("calcite"), all(ns, "travertine"));
 		add(ns, "white_chalk", LayerBlock::new, copyOf("calcite"), all(ns, "white_chalk"), PICKAXE);
 		add(ns, "kaolin", LayerBlock::new, copyOf("terracotta"), all(ns, "kaolin"), PICKAXE);
@@ -126,12 +135,21 @@ public final class ModdedLayers {
 
 	// A stone: mined with a pickaxe, and cut into layers in a stonecutter like vanilla stones.
 	private static void stone(String modId, String block, Supplier<BlockBehaviour.Properties> properties, Textures textures) {
-		ALL.add(new ModdedLayer(modId, block + "_layer", modId + ":" + block, LayerBlock::new, properties, textures, PICKAXE, false, true));
+		ALL.add(new ModdedLayer(modId, block + "_layer", modId + ":" + block, LayerBlock::new, properties, textures, PICKAXE, false, true, null));
+	}
+
+	// An ore: drops the small ores of the vanilla ore layer it stands for (without Silk Touch).
+	// Its tool tier comes from the full block's needs_*_tool tags, like every layer's. Its
+	// properties are the vanilla ore's, but redstone's would read a "lit" state these layers
+	// don't have: lapis's are the same without it.
+	private static void ore(String modId, String block, String vanillaOre, Supplier<Block> dropsLike) {
+		ALL.add(new ModdedLayer(modId, block + "_layer", modId + ":" + block, LayerBlock::new,
+				copyOf(vanillaOre.equals("redstone_ore") ? "lapis_ore" : vanillaOre), all(modId, block), PICKAXE, false, false, dropsLike));
 	}
 
 	private static void add(String modId, String block, String name, Function<BlockBehaviour.Properties, Block> factory,
 			Supplier<BlockBehaviour.Properties> properties, Textures textures, List<TagKey<Block>> toolTags, boolean grass) {
-		ALL.add(new ModdedLayer(modId, name, modId + ":" + block, factory, properties, textures, toolTags, grass, false));
+		ALL.add(new ModdedLayer(modId, name, modId + ":" + block, factory, properties, textures, toolTags, grass, false, null));
 	}
 
 	// A Regions Unexplored grass block: its own side texture under the shared tinted top and

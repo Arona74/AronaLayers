@@ -1,0 +1,8 @@
+{
+  "parent": "aronalayers:blockmodels/layer_height_12",
+  "textures": {
+    "bottom": "natures_spirit:block/chert_lapis_ore",
+    "side": "natures_spirit:block/chert_lapis_ore",
+    "top": "natures_spirit:block/chert_lapis_ore"
+  }
+}

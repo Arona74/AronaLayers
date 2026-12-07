@@ -6,6 +6,7 @@ import io.arona74.aronalayers.registry.ModRegistryArgs;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.GrassColor;
 
@@ -49,5 +50,39 @@ public final class ClientSetup {
 						? FoliageColor.getDefaultColor() : BiomeColors.getAverageFoliageColor(level, pos), block);
 			}
 		}));
+
+		// Item models carry no tint before 1.21.4: a tinted layer's item is grey without an item
+		// color. These are vanilla's grass block and leaves item colors.
+		modBus.addListener(RegisterColorHandlersEvent.Item.class, event -> ModRegistryArgs.REGISTRY_ARGS.forEach((block, args) -> {
+			if (!AronaLayers.isNamespaced(block)) {
+				return;
+			}
+
+			// Read when drawn: the grass colormap is only loaded after this event (black until then).
+			if (args.grassTinted) {
+				event.register((stack, tintIndex) -> 0xFF000000 | GrassColor.getDefaultColor(), block);
+			}
+
+			if (args.foliageTinted) {
+				int color = 0xFF000000 | foliageItemColor(BuiltInRegistries.BLOCK.getKey(block).getPath());
+				event.register((stack, tintIndex) -> color, block);
+			}
+		}));
+	}
+
+	private static int foliageItemColor(String path) {
+		if (path.startsWith("spruce_")) {
+			return FoliageColor.getEvergreenColor();
+		}
+
+		if (path.startsWith("birch_")) {
+			return FoliageColor.getBirchColor();
+		}
+
+		if (path.startsWith("mangrove_")) {
+			return FoliageColor.getMangroveColor();
+		}
+
+		return FoliageColor.getDefaultColor();
 	}
 }

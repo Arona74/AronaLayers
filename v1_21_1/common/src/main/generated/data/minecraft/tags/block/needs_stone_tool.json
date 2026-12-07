@@ -47,6 +47,18 @@
     "aronalayers:copper_ore_3d_layer",
     "aronalayers:deepslate_copper_ore_3d_layer",
     "aronalayers:lapis_ore_3d_layer",
-    "aronalayers:deepslate_lapis_ore_3d_layer"
+    "aronalayers:deepslate_lapis_ore_3d_layer",
+    {
+      "id": "aronalayers:chert_iron_ore_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_copper_ore_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_lapis_ore_layer",
+      "required": false
+    }
   ]
 }

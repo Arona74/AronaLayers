@@ -20,6 +20,22 @@
     "aronalayers:deepslate_emerald_ore_3d_layer",
     "aronalayers:diamond_ore_3d_layer",
     "aronalayers:deepslate_diamond_ore_3d_layer",
+    {
+      "id": "aronalayers:chert_gold_ore_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_redstone_ore_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_emerald_ore_layer",
+      "required": false
+    },
+    {
+      "id": "aronalayers:chert_diamond_ore_layer",
+      "required": false
+    },
     "aronalayers:zinc_ore_layer",
     "aronalayers:deepslate_zinc_ore_layer"
   ]
