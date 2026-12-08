@@ -1781,9 +1781,18 @@ public class LayerPlacementHelper {
                     // For tall seagrass, plantPos was cleared to AIR; check plantPos.up() for water instead
                     BlockPos waterCheckPos = (needsWater && replacedTallPlant) ? plantPos.above() : plantPos;
                     if (!needsWater || chunk.getBlockState(waterCheckPos).getBlock() == Blocks.WATER) {
-                        setBlockStateSafe(chunk, plantPos, replacedPlantState);
+                        // Water stays where it was; the plant moves through it. A waterloggable plant
+                        // (sedge grass on a river bank) takes the water of the cell it lands in, so a
+                        // half that stood in water and now sits above the surface is dried, not left
+                        // waterlogged above water level. The bottom half lands where the upper half
+                        // stood (already cleared to air), so its water is read from the saved state.
+                        boolean bottomLandsWet = (replacedTallPlant && savedTallUpperState != null)
+                            ? savedTallUpperState.getFluidState().is(FluidTags.WATER)
+                            : chunk.getBlockState(plantPos).getFluidState().is(FluidTags.WATER);
+                        setBlockStateSafe(chunk, plantPos, withWaterlogged(replacedPlantState, bottomLandsWet));
                         if (replacedTallPlant && savedTallUpperState != null) {
-                            setBlockStateSafe(chunk, plantPos.above(), savedTallUpperState);
+                            boolean upperLandsWet = chunk.getBlockState(plantPos.above()).getFluidState().is(FluidTags.WATER);
+                            setBlockStateSafe(chunk, plantPos.above(), withWaterlogged(savedTallUpperState, upperLandsWet));
                         }
                     }
                 }
@@ -1795,6 +1804,13 @@ public class LayerPlacementHelper {
         }
 
         return layerPlaced;
+    }
+
+    /** {@code state} waterlogged or dried to {@code wet}; unchanged if it cannot hold water. */
+    private static BlockState withWaterlogged(BlockState state, boolean wet) {
+        return state.hasProperty(BlockStateProperties.WATERLOGGED)
+            ? state.setValue(BlockStateProperties.WATERLOGGED, wet)
+            : state;
     }
 
     /** Tallest plant stack {@link #liftGroundedPlant} will move. */
