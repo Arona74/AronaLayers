@@ -22,6 +22,9 @@ config = "aronalayers.gen.mixins.json"
 [[mixins]]
 config = "aronalayers.gameplay.mixins.json"
 
+[[mixins]]
+config = "aronalayers.client.mixins.json"
+
 [[accessTransformers]]
 file = "META-INF/accesstransformer.cfg"
 

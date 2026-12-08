@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.arona74.aronalayers.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "plugin": "io.arona74.aronalayers.client.mixin.ClientMixinPlugin",
+  "client": [
+    "AoFaceMixin",
+    "AoCacheMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

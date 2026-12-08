@@ -36,7 +36,8 @@
 		"aronalayers.mixins.json",
 		"aronalayers.tools.mixins.json",
 		"aronalayers.gen.mixins.json",
-		"aronalayers.gameplay.mixins.json"
+		"aronalayers.gameplay.mixins.json",
+		"aronalayers.client.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.19.3",
