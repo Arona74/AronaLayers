@@ -27,7 +27,8 @@
     "BambooSurviveMixin",
     "BambooPlacementMixin",
     "PlantSoilSurviveMixin",
-    "DripstoneSurviveMixin"
+    "DripstoneSurviveMixin",
+    "PostProcessPlantKeepMixin"
   ],
   "client": [
     "GroundedParticleMixin",
