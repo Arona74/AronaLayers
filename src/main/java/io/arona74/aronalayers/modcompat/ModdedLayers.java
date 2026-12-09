@@ -74,8 +74,11 @@ public final class ModdedLayers {
 		// Regions Unexplored. Its grass blocks are layers in look only: they don't spread or
 		// turn into dirt like the vanilla grass layer.
 		String ru = REGIONS_UNEXPLORED;
-		add(ru, "alpha_grass_block", "alpha_grass_layer", LayerBlock::new, grassSettings(), new Textures()
-				.put("top", tex(ru, "alpha_grass_block_top")).put("side", tex(ru, "alpha_grass_side")).put("bottom", Textures.vanilla("dirt", "")), SHOVEL, false);
+		// Alpha grass has its colours painted in (no tint) and its grass edge in the side texture:
+		// the sides show that texture's top rows, so a one-layer piece shows the edge, not dirt.
+		ALL.add(new ModdedLayer(ru, "alpha_grass_layer", ru + ":alpha_grass_block", LayerBlock::new, grassSettings(), new Textures()
+				.put("top", tex(ru, "alpha_grass_block_top")).put("side", tex(ru, "alpha_grass_side")).put("bottom", Textures.vanilla("dirt", "")),
+				SHOVEL, false, false, null, true));
 		grass(ru, "peat_grass_block", "peat_grass_layer", grassSettings(), "peat_grass_block_side", tex(ru, "peat_dirt"), "ru_grass_block_side_overlay", SHOVEL);
 		grass(ru, "silt_grass_block", "silt_grass_layer", grassSettings(), "silt_grass_block_side", tex(ru, "silt_dirt"), "ru_grass_block_side_overlay_medium", SHOVEL);
 		grass(ru, "chalk_grass_block", "chalk_grass_layer", copyOf("calcite"), "chalk_grass_side", tex(ru, "chalk"), "ru_grass_block_side_overlay", PICKAXE);
@@ -84,11 +87,11 @@ public final class ModdedLayers {
 		grass(ru, "deepslate_grass_block", "deepslate_grass_layer", copyOf("deepslate"), "deepslate_grass_block_side", Textures.vanilla("deepslate", ""), "ru_grass_block_side_overlay_short", PICKAXE);
 		add(ru, "peat_dirt", LayerBlock::new, copyOf("dirt"), all(ru, "peat_dirt"), SHOVEL);
 		add(ru, "peat_coarse_dirt", LayerBlock::new, copyOf("coarse_dirt"), all(ru, "peat_coarse_dirt"), SHOVEL);
-		add(ru, "peat_podzol", LayerBlock::new, copyOf("podzol"), podzol(ru, "peat_podzol", "peat_dirt"), SHOVEL);
+		podzol(ru, "peat_podzol", "peat_dirt");
 		add(ru, "peat_mud", LayerBlock::new, copyOf("mud"), all(ru, "peat_mud"), SHOVEL);
 		add(ru, "silt_dirt", LayerBlock::new, copyOf("dirt"), all(ru, "silt_dirt"), SHOVEL);
 		add(ru, "silt_coarse_dirt", LayerBlock::new, copyOf("coarse_dirt"), all(ru, "silt_coarse_dirt"), SHOVEL);
-		add(ru, "silt_podzol", LayerBlock::new, copyOf("podzol"), podzol(ru, "silt_podzol", "silt_dirt"), SHOVEL);
+		podzol(ru, "silt_podzol", "silt_dirt");
 		add(ru, "ashen_dirt", LayerBlock::new, copyOf("dirt"), all(ru, "ashen_dirt"), SHOVEL);
 		add(ru, "ash", FallingLayerBlock::new, copyOf("sand"), all(ru, "ash"), SHOVEL);
 		add(ru, "chalk", LayerBlock::new, copyOf("calcite"), all(ru, "chalk"), PICKAXE);
@@ -135,7 +138,7 @@ public final class ModdedLayers {
 
 	// A stone: mined with a pickaxe, and cut into layers in a stonecutter like vanilla stones.
 	private static void stone(String modId, String block, Supplier<BlockBehaviour.Properties> properties, Textures textures) {
-		ALL.add(new ModdedLayer(modId, block + "_layer", modId + ":" + block, LayerBlock::new, properties, textures, PICKAXE, false, true, null));
+		ALL.add(new ModdedLayer(modId, block + "_layer", modId + ":" + block, LayerBlock::new, properties, textures, PICKAXE, false, true, null, false));
 	}
 
 	// An ore: drops the small ores of the vanilla ore layer it stands for (without Silk Touch).
@@ -144,12 +147,12 @@ public final class ModdedLayers {
 	// don't have: lapis's are the same without it.
 	private static void ore(String modId, String block, String vanillaOre, Supplier<Block> dropsLike) {
 		ALL.add(new ModdedLayer(modId, block + "_layer", modId + ":" + block, LayerBlock::new,
-				copyOf(vanillaOre.equals("redstone_ore") ? "lapis_ore" : vanillaOre), all(modId, block), PICKAXE, false, false, dropsLike));
+				copyOf(vanillaOre.equals("redstone_ore") ? "lapis_ore" : vanillaOre), all(modId, block), PICKAXE, false, false, dropsLike, false));
 	}
 
 	private static void add(String modId, String block, String name, Function<BlockBehaviour.Properties, Block> factory,
 			Supplier<BlockBehaviour.Properties> properties, Textures textures, List<TagKey<Block>> toolTags, boolean grass) {
-		ALL.add(new ModdedLayer(modId, name, modId + ":" + block, factory, properties, textures, toolTags, grass, false, null));
+		ALL.add(new ModdedLayer(modId, name, modId + ":" + block, factory, properties, textures, toolTags, grass, false, null, false));
 	}
 
 	// A Regions Unexplored grass block: its own side texture under the shared tinted top and
@@ -178,7 +181,10 @@ public final class ModdedLayers {
 		return Textures.allTexture(tex(modId, texture));
 	}
 
-	private static Textures podzol(String modId, String block, String dirt) {
-		return new Textures().put("top", tex(modId, block + "_top")).put("side", tex(modId, block + "_side")).put("bottom", tex(modId, dirt));
+	// A podzol: its side texture has the podzol edge at the top, so the sides show its top rows,
+	// like the vanilla podzol layer.
+	private static void podzol(String modId, String block, String dirt) {
+		Textures textures = new Textures().put("top", tex(modId, block + "_top")).put("side", tex(modId, block + "_side")).put("bottom", tex(modId, dirt));
+		ALL.add(new ModdedLayer(modId, block + "_layer", modId + ":" + block, LayerBlock::new, copyOf("podzol"), textures, SHOVEL, false, false, null, true));
 	}
 }

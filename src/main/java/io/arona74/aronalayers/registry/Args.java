@@ -315,7 +315,7 @@ public final class Args {
 		putInDatagenArgs(ModBlocks.FARMLAND_LAYER, new DatagenArgs().blockTags(BlockTags.MINEABLE_WITH_SHOVEL).parentBlock("farmland").textureMap(custom("dirt", "farmland", "dirt", "", "", "")).y15());
 		putInDatagenArgs(ModBlocks.DIRT_LAYER, new DatagenArgs().blockTags(BlockTags.MINEABLE_WITH_SHOVEL).parentBlock("dirt").textureMap(Textures.all("dirt")));
 		putInDatagenArgs(ModBlocks.GRASS_LAYER, new DatagenArgs().blockTags(BlockTags.MINEABLE_WITH_SHOVEL).parentBlock("grass_block").textureMap(custom("grass_block", "grass_block", "dirt", "_side", "_top", "")).grassItemTint());
-		putInDatagenArgs(ModBlocks.PODZOL_LAYER, new DatagenArgs().blockTags(BlockTags.MINEABLE_WITH_SHOVEL).parentBlock("podzol").textureMap(custom("podzol", "podzol", "dirt", "_side", "_top", "")));
+		putInDatagenArgs(ModBlocks.PODZOL_LAYER, new DatagenArgs().blockTags(BlockTags.MINEABLE_WITH_SHOVEL).parentBlock("podzol").textureMap(custom("podzol", "podzol", "dirt", "_side", "_top", "")).sideFromTop());
 		putInDatagenArgs(ModBlocks.MYCELIUM_LAYER, new DatagenArgs().blockTags(BlockTags.MINEABLE_WITH_SHOVEL).parentBlock("mycelium").textureMap(custom("mycelium", "mycelium", "dirt", "_side", "_top", "")));
 		putInDatagenArgs(ModBlocks.COARSE_DIRT_LAYER, new DatagenArgs().blockTags(BlockTags.MINEABLE_WITH_SHOVEL).parentBlock("coarse_dirt").textureMap(Textures.all("coarse_dirt")));
 		putInDatagenArgs(ModBlocks.ROOTED_DIRT_LAYER, new DatagenArgs().blockTags(BlockTags.MINEABLE_WITH_SHOVEL).parentBlock("rooted_dirt").textureMap(Textures.all("rooted_dirt")));
@@ -418,6 +418,10 @@ public final class Args {
 
 			if (layer.stonecutting()) {
 				args.stonecutting();
+			}
+
+			if (layer.sideFromTop()) {
+				args.sideFromTop();
 			}
 
 			putInDatagenArgs(block, args);

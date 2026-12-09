@@ -28,6 +28,16 @@ public class ModBlockStateModelGenerator {
 		return variant;
 	}
 
+	/** A layer whose sides show the top rows of its side texture (see ModModels.TOP_SIDE_LAYERS). */
+	public static void registerTopSideLayerBlock(Block layerBlock, Block fullBlock, BlockModelGenerators bsmg, TextureMapping textureMap) {
+		ResourceLocation[] ids = new ResourceLocation[7];
+		for (int i = 0; i < 7; i++) {
+			ids[i] = ModModels.TOP_SIDE_LAYERS[i].create(layerBlock, textureMap, bsmg.modelOutput);
+		}
+		bsmg.blockStateOutput.accept(createLayerBlockState(layerBlock, ids[0], ids[1], ids[2], ids[3], ids[4], ids[5], ids[6], ModelLocationUtils.getModelLocation(fullBlock)));
+		bsmg.delegateItemModel(layerBlock, ids[0]);
+	}
+
 	public static void registerLayerBlock(Block layerBlock, Block fullBlock, BlockModelGenerators bsmg, TextureMapping textureMap) {
 		ResourceLocation id = ModModels.LAYER_2.create(layerBlock, textureMap, bsmg.modelOutput);
 		ResourceLocation id2 = ModModels.LAYER_4.create(layerBlock, textureMap, bsmg.modelOutput);

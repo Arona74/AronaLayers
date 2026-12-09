@@ -1,5 +1,5 @@
 {
-  "parent": "aronalayers:blockmodels/layer_height_6",
+  "parent": "aronalayers:blockmodels/top_side/layer_height_6",
   "textures": {
     "bottom": "regions_unexplored:block/peat_dirt",
     "side": "regions_unexplored:block/peat_podzol_side",

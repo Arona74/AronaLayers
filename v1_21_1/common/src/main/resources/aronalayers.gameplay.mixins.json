@@ -6,6 +6,8 @@
   "mixins": [
     "EatGrassGoalMixin",
     "SpreadableBlockMixin",
+    "SpreadingSnowyDirtBlockInvoker",
+    "RuGrassDecayMixin",
     "FallingBlockMixin",
     "OreLayerDropMixin",
     "LayerSpawnSurfaceMixin",

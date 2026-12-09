@@ -47,6 +47,16 @@ public class ModBlockStateModelGenerator {
 		bsmg.registerSimpleTintedItemModel(layerBlock, id, tintSource);
 	}
 
+	/** A layer whose sides show the top rows of its side texture (see ModModels.TOP_SIDE_LAYERS). */
+	public static void registerTopSideLayerBlock(Block layerBlock, Block fullBlock, BlockModelGenerators bsmg, TextureMapping textureMap) {
+		Identifier[] ids = new Identifier[7];
+		for (int i = 0; i < 7; i++) {
+			ids[i] = ModModels.TOP_SIDE_LAYERS[i].create(layerBlock, textureMap, bsmg.modelOutput);
+		}
+		bsmg.blockStateOutput.accept(createLayerBlockState(layerBlock, varOf(ids[0]), varOf(ids[1]), varOf(ids[2]), varOf(ids[3]), varOf(ids[4]), varOf(ids[5]), varOf(ids[6]), varOf(ModelLocationUtils.getModelLocation(fullBlock))));
+		bsmg.registerSimpleItemModel(layerBlock, ids[0]);
+	}
+
 	public static void registerLayerBlock(Block layerBlock, Block fullBlock, BlockModelGenerators bsmg, TextureMapping textureMap) {
 		Identifier id = ModModels.LAYER_2.create(layerBlock, textureMap, bsmg.modelOutput);
 		Identifier id2 = ModModels.LAYER_4.create(layerBlock, textureMap, bsmg.modelOutput);

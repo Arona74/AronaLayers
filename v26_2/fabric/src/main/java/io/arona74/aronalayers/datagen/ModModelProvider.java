@@ -39,6 +39,7 @@ import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerLa
 import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerLayer3DTemplates;
 import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerLayerBlock;
 import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerLayerBlockY15;
+import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerTopSideLayerBlock;
 
 public class ModModelProvider extends FabricModelProvider {
 	public ModModelProvider(FabricPackOutput output) {
@@ -58,7 +59,9 @@ public class ModModelProvider extends FabricModelProvider {
 				if (block instanceof LayerBlock && args.textureMap != null && fullBlock != null) {
 					ItemTintSource tint = tint(args);
 
-					if (args.y15 && tint != null) {
+					if (args.sideFromTop) {
+						registerTopSideLayerBlock(block, fullBlock, bsmg, textures(block, args.textureMap));
+					} else if (args.y15 && tint != null) {
 						registerLayerBlockY15(block, fullBlock, bsmg, textures(block, args.textureMap), tint);
 					} else if (args.y15) {
 						registerLayerBlockY15(block, fullBlock, bsmg, textures(block, args.textureMap));

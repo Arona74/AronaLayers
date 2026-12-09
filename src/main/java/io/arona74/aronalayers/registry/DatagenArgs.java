@@ -20,6 +20,9 @@ public class DatagenArgs {
 	// Item model tint, for versions whose item models carry one (1.21.4+): a fixed ARGB color, or the grass color.
 	public Integer itemTint;
 	public Boolean grassItemTint = false;
+	// The side texture has its edge at the top (podzol, alpha grass): the layer's sides show the
+	// texture's top rows (blockmodels/top_side) instead of its bottom ones.
+	public Boolean sideFromTop = false;
 	public ArrayList<Block> stonecuttingInput = new ArrayList<>();
 	// The mod a layer of another mod's block needs: its recipes and loot table only load with it,
 	// and its tag entries are optional. Null for vanilla blocks.
@@ -105,6 +108,11 @@ public class DatagenArgs {
 
 	public DatagenArgs grassItemTint() {
 		this.grassItemTint = true;
+		return this;
+	}
+
+	public DatagenArgs sideFromTop() {
+		this.sideFromTop = true;
 		return this;
 	}
 }

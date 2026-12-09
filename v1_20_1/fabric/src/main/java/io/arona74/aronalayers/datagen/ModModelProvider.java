@@ -33,6 +33,7 @@ import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerLa
 import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerLayer3DTemplates;
 import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerLayerBlock;
 import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerLayerBlockY15;
+import static io.arona74.aronalayers.util.ModBlockStateModelGenerator.registerTopSideLayerBlock;
 
 public class ModModelProvider extends FabricModelProvider {
 	public ModModelProvider(FabricDataOutput output) {
@@ -49,7 +50,9 @@ public class ModModelProvider extends FabricModelProvider {
 				DatagenArgs args = Args.DATAGEN_ARGS.get(block);
 
 				if (args.textureMap != null) {
-					if (block instanceof LayerBlock && args.y15 && args.fullTextureBlock != null) {
+					if (block instanceof LayerBlock && args.sideFromTop && (args.fullTextureBlock != null || args.parentBlock != null)) {
+						registerTopSideLayerBlock(block, args.fullTextureBlock != null ? args.fullTextureBlock : args.parentBlock, bsmg, textures(args.textureMap));
+					} else if (block instanceof LayerBlock && args.y15 && args.fullTextureBlock != null) {
 						registerLayerBlockY15(block, args.fullTextureBlock, bsmg, textures(args.textureMap));
 					} else if (block instanceof LayerBlock && args.y15 && args.parentBlock != null) {
 						registerLayerBlockY15(block, args.parentBlock, bsmg, textures(args.textureMap));

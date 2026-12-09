@@ -16,6 +16,17 @@ public class ModModels {
 	public static final ModelTemplate LAYER_12 = ModModels.block("layer_height_12", "_height_12", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
 	public static final ModelTemplate LAYER_14 = ModModels.block("layer_height_14", "_height_14", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
 
+	// Layers whose side texture has its edge at the top (podzol, alpha grass): the sides show the
+	// texture's top rows (hand-made parents in blockmodels/top_side), indexed by layers - 1.
+	public static final ModelTemplate[] TOP_SIDE_LAYERS = new ModelTemplate[7];
+
+	static {
+		for (int i = 0; i < 7; i++) {
+			int height = 2 * (i + 1);
+			TOP_SIDE_LAYERS[i] = ModModels.block("top_side/layer_height_" + height, "_height_" + height, TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
+		}
+	}
+
 	public static final ModelTemplate LAYER_1 = ModModels.block15("layer_height_1", "_height_1", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
 	public static final ModelTemplate LAYER_3 = ModModels.block15("layer_height_3", "_height_3", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
 	public static final ModelTemplate LAYER_5 = ModModels.block15("layer_height_5", "_height_5", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);

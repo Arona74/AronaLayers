@@ -27,8 +27,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
  * @param stonecutting whether the full block cuts into 8 layers in a stonecutter, like stone
  * @param dropsLike    an ore layer: the vanilla ore layer whose small ore drops it shares
  *                     (gameplay.ore.OreLayerDrops), or null
+ * @param sideFromTop  the side texture has its edge at the top (a podzol, alpha grass): the sides
+ *                     show its top rows, like the podzol layer
  */
 public record ModdedLayer(String modId, String name, String fullBlockId,
 		Function<BlockBehaviour.Properties, Block> factory, Supplier<BlockBehaviour.Properties> properties,
-		Textures textures, List<TagKey<Block>> toolTags, boolean grass, boolean stonecutting, Supplier<Block> dropsLike) {
+		Textures textures, List<TagKey<Block>> toolTags, boolean grass, boolean stonecutting, Supplier<Block> dropsLike,
+		boolean sideFromTop) {
 }
