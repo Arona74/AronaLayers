@@ -1570,6 +1570,10 @@ public class LayerPlacementHelper {
         boolean underwater = existingState.getBlock() == Blocks.WATER
                 || existingState.getBlock() == Blocks.ICE
                 || existingState.getBlock() == Blocks.FROSTED_ICE;
+        // Flowing water (level > 0): the layer still replaces it but holds no water. Waterlogged, it
+        // would be a source where the river only flowed (a TerraForged river step, the edge of a
+        // stream), and the water would spill out of it.
+        boolean flowingWater = existingState.getBlock() == Blocks.WATER && !existingState.getFluidState().isSource();
         boolean isPowderSnow = existingState.getBlock() == Blocks.POWDER_SNOW;
 
         BlockState replacedPlantState = null;
@@ -1713,6 +1717,14 @@ public class LayerPlacementHelper {
                     layerState = layerState.setValue(BlockStateProperties.WATERLOGGED, true);
                 }
 
+                // A listed plant that stood in water (sedge on a lake shore) moved up off this cell:
+                // the layer that takes its place keeps that water. The correction pass no longer
+                // waterlogs it from its waterlogged neighbours.
+                if (replacedPlantState != null && replacedPlantState.getFluidState().is(FluidTags.WATER)
+                        && layerState.hasProperty(BlockStateProperties.WATERLOGGED)) {
+                    layerState = layerState.setValue(BlockStateProperties.WATERLOGGED, true);
+                }
+
                 // An underwater plant (kelp, sea pickles) was lifted off this cell: it stood in water,
                 // so the layer that takes its place does too.
                 if (liftedWet && layerState.hasProperty(BlockStateProperties.WATERLOGGED)) {
@@ -1720,7 +1732,7 @@ public class LayerPlacementHelper {
                 }
 
                 if (underwater) {
-                    if (layerState.hasProperty(BlockStateProperties.WATERLOGGED)) {
+                    if (!flowingWater && layerState.hasProperty(BlockStateProperties.WATERLOGGED)) {
                         layerState = layerState.setValue(BlockStateProperties.WATERLOGGED, true);
                     }
                     // Block doesn't support waterlogging: place it anyway.
@@ -2342,6 +2354,38 @@ public class LayerPlacementHelper {
     }
 
     /**
+     * Whether a dry layer at {@code pos} should be waterlogged for the water beside it.
+     *
+     * <p>A waterlogged block is a water source: it flows into any air or replaceable cell next to
+     * it. So the layer is waterlogged only when a horizontal neighbour holds water and none of the
+     * others could take any. A layer on an open bank stays dry; flowing water cannot enter it, so
+     * that is safe. Waterlogging it put a source above the water's surface wherever the bank stood
+     * level with a higher stretch of river (TerraForged rivers step down), and the water spilled
+     * out of it.
+     *
+     * <p>Only a water source block counts as the water beside it. A waterlogged neighbour (a
+     * layer, a sedge on the bank) or flowing water does not: counting them carried the
+     * waterlogging from layer to layer across a whole flat bank, one ring further each time the
+     * pass ran over the chunk. A neighbour outside the chunk cannot be read (a chunk reads its own
+     * opposite edge there), so it counts as possibly open and never as water.
+     */
+    private static boolean enclosedBesideWater(ChunkAccess chunk, BlockPos pos) {
+        ChunkPos cp = chunk.getPos();
+        boolean water = false;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos n = pos.relative(d);
+            if ((n.getX() >> 4) != Compat.chunkX(cp) || (n.getZ() >> 4) != Compat.chunkZ(cp)) return false;
+            BlockState s = chunk.getBlockState(n);
+            if (s.getFluidState().is(FluidTags.WATER)) {
+                if (s.is(Blocks.WATER) && s.getFluidState().isSource()) water = true;
+            } else if (s.isAir() || s.canBeReplaced()) {
+                return false;
+            }
+        }
+        return water;
+    }
+
+    /**
      * @param remapOnly when true, only re-map a layer's block to match the (possibly changed) surface
      *     below it, and fix waterlogging — skipping the structure / enclosed / underwater REMOVAL
      *     steps. Used in POST_FEATURES mode, where RTF can swap a surface after our layer was placed
@@ -2436,18 +2480,20 @@ public class LayerPlacementHelper {
                 boolean shouldBeWaterlogged = false;
                 if (LayerConfig.UNDERWATER_LAYERS) {
                     if (waterAbove) {
-                        shouldBeWaterlogged = true;
+                        // Under still water only: a stream flowing over the layer (a river step)
+                        // leaves it dry rather than make a source there.
+                        net.minecraft.world.level.material.FluidState aboveFluid = chunk.getBlockState(layerPos.above()).getFluidState();
+                        shouldBeWaterlogged = aboveFluid.is(FluidTags.WATER) && aboveFluid.isSource();
                     } else {
-                        for (BlockPos neighbor : new BlockPos[]{
-                                layerPos.north(), layerPos.south(),
-                                layerPos.east(), layerPos.west()}) {
-                            if (isWaterAt(chunk, neighbor)) {
-                                shouldBeWaterlogged = true;
-                                break;
-                            }
-                        }
+                        shouldBeWaterlogged = enclosedBesideWater(chunk, layerPos);
                     }
                 }
+
+                // A layer that already holds water (placed where water was) keeps it: the neighbour
+                // check no longer waterlogs every bank layer, so a re-map must not drop it.
+                boolean wasWet = layerState.hasProperty(BlockStateProperties.WATERLOGGED)
+                    && layerState.getValue(BlockStateProperties.WATERLOGGED);
+                shouldBeWaterlogged |= wasWet;
 
                 Block surfaceBlock = chunk.getBlockState(surfacePos).getBlock();
                 Block currentLayerBlock = layerState.getBlock();
