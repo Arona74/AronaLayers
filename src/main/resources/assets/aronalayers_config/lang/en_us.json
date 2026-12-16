@@ -189,7 +189,7 @@
   "config.aronalayers.option.conservative_surface_fallback_value_up": "Fallback If Raised",
   "config.aronalayers.option.conservative_surface_fallback_value_up.desc": "Layer value (1-8) to place when the surface is above RTF's expected base (terrain raised by structure), set to 0 to skip.",
   "config.aronalayers.option.conservative_surface_fallback_value_down": "Fallback If Lowered",
-  "config.aronalayers.option.conservative_surface_fallback_value_down.desc": "Layer value (1-8) to place when the surface is below RTF's expected base (terrain lowered by structure), set to 0 to skip.",
+  "config.aronalayers.option.conservative_surface_fallback_value_down.desc": "Layer value (1-8) to place when the surface is 2 or more blocks below RTF's expected base (terrain lowered by structure), set to 0 to skip. One block lower keeps its normal layer (some biomes, such as Biomes O' Plenty's gravel beach, take their own top block away).",
   "config.aronalayers.option.structure_skip_elevated": "Skip Elevated Ground",
   "config.aronalayers.option.structure_skip_elevated.desc": "Skip layer placement where a structure elevated terrain above the RTF noise-derived surface Y. Only effective with injection_mode=POST_FEATURES and RTF active.",
   "config.aronalayers.option.structure_replace_elevated": "Replace 1-Block Rises",

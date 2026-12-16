@@ -28,7 +28,9 @@ public class TreeShiftMixin {
 
     @ModifyVariable(method = PLACE, at = @At("HEAD"), argsOnly = true)
     private BlockPos aronalayers$shiftOrigin(BlockPos origin, @Local(argsOnly = true) WorldGenLevel level) {
-        return LayerPlacementHelper.shiftTreeOrigin(level, origin, ((TreeFeature) (Object) this).rootPlacer().isPresent());
+        // Other mods may leave this null instead of an empty Optional.
+        var rootPlacer = ((TreeFeature) (Object) this).rootPlacer();
+        return LayerPlacementHelper.shiftTreeOrigin(level, origin, rootPlacer != null && rootPlacer.isPresent());
     }
 
     @Inject(method = PLACE, at = @At("RETURN"))

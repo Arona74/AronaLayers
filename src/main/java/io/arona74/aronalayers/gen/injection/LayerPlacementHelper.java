@@ -1197,7 +1197,11 @@ public class LayerPlacementHelper {
             int delta = effectiveSurfaceTop - rtfExpectedBaseY;
             if (delta > LayerConfig.CONSERVATIVE_SURFACE_TOLERANCE_UP
                     || delta < -LayerConfig.CONSERVATIVE_SURFACE_TOLERANCE_DOWN) {
-                if (LayerConfig.CONSERVATIVE_SURFACE_FALLBACK) {
+                if (LayerConfig.CONSERVATIVE_SURFACE_FALLBACK && delta == -1) {
+                    // One block lower is mostly the biome's own surface rule, not a structure: Biomes
+                    // O' Plenty's gravel_beach turns its top block into air. The whole beach moves down
+                    // with it, so the column's own count still follows the slope; a fixed one is flat.
+                } else if (LayerConfig.CONSERVATIVE_SURFACE_FALLBACK) {
                     int fallback = delta > 0
                         ? LayerConfig.CONSERVATIVE_SURFACE_FALLBACK_VALUE_UP
                         : LayerConfig.CONSERVATIVE_SURFACE_FALLBACK_VALUE_DOWN;

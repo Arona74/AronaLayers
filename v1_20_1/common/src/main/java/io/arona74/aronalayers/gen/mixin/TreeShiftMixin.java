@@ -27,7 +27,9 @@ public class TreeShiftMixin {
     )
     private BlockPos aronalayers$shiftOrigin(BlockPos origin,
                                                 @Local(argsOnly = true) FeaturePlaceContext<TreeConfiguration> context) {
-        return LayerPlacementHelper.shiftTreeOrigin(context.level(), origin, context.config().rootPlacer.isPresent());
+        // Biomes O' Plenty's tree configurations hold null here instead of an empty Optional.
+        var rootPlacer = context.config().rootPlacer;
+        return LayerPlacementHelper.shiftTreeOrigin(context.level(), origin, rootPlacer != null && rootPlacer.isPresent());
     }
 
     @Inject(method = "place(Lnet/minecraft/world/level/levelgen/feature/FeaturePlaceContext;)Z", at = @At("RETURN"))

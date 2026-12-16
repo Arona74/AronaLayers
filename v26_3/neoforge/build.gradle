@@ -28,6 +28,7 @@ base {
 // NeoForge subprojects.
 def sharedOverridden = [
 	'io/arona74/aronalayers/gen/injection/FractionalSurfaceSampler.java',
+	'io/arona74/aronalayers/gen/mixin/BopGravelBeachMixin.java',
 	'io/arona74/aronalayers/gen/mixin/TreeSoilMixin.java',
 ]
 def stagedSharedJava = layout.buildDirectory.dir('sharedJava')

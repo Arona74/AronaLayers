@@ -16,7 +16,7 @@ import java.lang.reflect.Method;
  */
 public class RTFCompat {
 
-    private static boolean rtfChecked = false;
+    private static volatile boolean rtfChecked = false;
     private static boolean rtfAvailable = false;
 
     /**
@@ -118,8 +118,14 @@ public class RTFCompat {
 
     public static boolean isRTFAvailable() {
         if (!rtfChecked) {
-            rtfChecked = true;
-            rtfAvailable = checkRTF();
+            // The first chunks ask from several worker threads at once: the others wait for the answer.
+            // Marked as checked before it was known, they read "not available" and got no layers.
+            synchronized (RTFCompat.class) {
+                if (!rtfChecked) {
+                    rtfAvailable = checkRTF();
+                    rtfChecked = true;
+                }
+            }
         }
         return rtfAvailable;
     }

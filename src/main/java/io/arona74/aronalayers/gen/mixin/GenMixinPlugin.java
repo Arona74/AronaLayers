@@ -28,6 +28,10 @@ public class GenMixinPlugin implements IMixinConfigPlugin {
             mixins.add("RtfTemplateTreeShiftMixin");
             mixins.add("RtfTemplateTreePlacementMixin");
         }
+        if (Platform.isModLoaded("biomesoplenty")
+                && (Platform.isModLoaded("freeterraforged") || Platform.isModLoaded("reterraforged"))) {
+            mixins.add("BopGravelBeachMixin");
+        }
         return mixins;
     }
 

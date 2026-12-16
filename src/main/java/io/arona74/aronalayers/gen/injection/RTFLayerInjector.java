@@ -6,6 +6,7 @@ import io.arona74.aronalayers.gen.LayerConfig;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -49,7 +50,8 @@ public class RTFLayerInjector {
      * Calculate layer count using snow-layer logic from RTF's DecorateSnowFeature.
      *
      * Logic (from RTF):
-     * - depth = height * worldHeight - (int)(height * worldHeight)
+     * - depth = height * worldHeight - floor(height * worldHeight); floor, not (int): ground below
+     *   Y 0 (deep oceans) has negative heights, which (int) rounds up to the block above
      * - layers = round(depth * 8)
      * - Then subtract 1 as per user request
      *
@@ -60,7 +62,7 @@ public class RTFLayerInjector {
      */
     private static int calculateLayerCount(float height, int worldHeight, boolean skipReduction) {
         float scaledHeight = height * worldHeight;
-        float depth = scaledHeight - (int) scaledHeight;
+        float depth = scaledHeight - Mth.floor(scaledHeight);
         int layers = Math.round(depth * 8);
 
         if (!skipReduction) {
@@ -120,7 +122,7 @@ public class RTFLayerInjector {
         // natural surface base Y — unaffected by block placement or C2ME timing.
         // Passed to LayerPlacementHelper so STRUCTURE_SKIP_ELEVATED can compare it
         // against the actual surface Y without relying on a (potentially contaminated) snapshot.
-        int rtfExpectedBaseY = (int)(height * worldHeight);
+        int rtfExpectedBaseY = Mth.floor(height * worldHeight);
 
         return LayerPlacementHelper.injectLayerAt(chunk, worldX, worldZ, layerCount, useSnowLayers, rtfExpectedBaseY);
     }
@@ -176,7 +178,7 @@ public class RTFLayerInjector {
                                 (localX == 0 && localZ == 15) || (localX == 15 && localZ == 15) ||
                                 (localX == 8 && localZ == 8)) {
                                 float scaledHeight = cell.height * worldHeight;
-                                float depth = scaledHeight - (int) scaledHeight;
+                                float depth = scaledHeight - Mth.floor(scaledHeight);
                                 int layers = Math.round(depth * 8) - 1;
                                 AronaLayersGen.LOGGER.info("[RTF DEBUG] Cell at local {},{}: height={}, scaled={}, depth={}, layers={}",
                                     localX, localZ, cell.height, scaledHeight, depth, layers);
