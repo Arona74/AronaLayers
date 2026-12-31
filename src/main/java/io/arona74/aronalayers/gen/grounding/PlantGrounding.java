@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractCandleBlock;
 import net.minecraft.world.level.block.BambooSaplingBlock;
 import net.minecraft.world.level.block.BambooStalkBlock;
@@ -347,14 +348,33 @@ public final class PlantGrounding {
      * {@code getChunkForLighting}, which returns only what is already loaded, and so does this.
      * Every read the offset makes stays in the plant's own column, so that one chunk serves them all.
      *
-     * @return the level itself, the loaded chunk of {@code pos} on a server level, or null when that
-     *         chunk is not loaded (then the plant is simply not lowered)
+     * <p>Sable's accelerator reads the server level too, and waits the same way, from the server
+     * thread itself; it is looked through to the level behind it (see SableCompat).
+     *
+     * @return the level itself, the loaded chunk of {@code pos} on a server level (or on Sable's view
+     *         of one), or null when that chunk is not loaded (then the plant is simply not lowered)
      */
     private static BlockGetter nonBlocking(BlockGetter level, BlockPos pos) {
+        if (level != null && SableCompat.isAccelerator(level)) {
+            Level behind = SableCompat.level(level);
+            if (behind == null) return null;
+            // On a client the accelerator never waits, and stays the view.
+            if (behind instanceof ServerLevel) level = behind;
+        }
         if (level instanceof ServerLevel server) {
             return server.getChunkSource().getChunkForLighting(pos.getX() >> 4, pos.getZ() >> 4);
         }
         return level;
+    }
+
+    /**
+     * A block beside a post, which can be in the next chunk: the view is asked for again at its
+     * position, because a chunk asked for a position outside it answers with the block at its own
+     * opposite edge. A chunk that is not loaded reads as air.
+     */
+    private static BlockState beside(BlockGetter level, BlockPos side) {
+        BlockGetter view = nonBlocking(level, side);
+        return view == null ? Blocks.AIR.defaultBlockState() : view.getBlockState(side);
     }
 
     // ========== Standing trunks ==========
@@ -564,9 +584,9 @@ public final class PlantGrounding {
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             if (connected(post, dir)) continue;
             BlockPos side = pos.relative(dir);
-            if (!isLayerSoil(view.getBlockState(side))) continue;
+            if (!isLayerSoil(beside(level, side))) continue;
             BlockPos abovePos = side.above();
-            BlockState above = view.getBlockState(abovePos);
+            BlockState above = beside(level, abovePos);
             if (sameFamily(post, above) && showsBelow(above, level, abovePos)) mask |= 1 << dir.get2DDataValue();
         }
         return mask;
@@ -584,7 +604,7 @@ public final class PlantGrounding {
         int mask = 0;
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             if (connected(post, dir)) continue;
-            if (sameFamily(post, view.getBlockState(layer.relative(dir)))) mask |= 1 << dir.get2DDataValue();
+            if (sameFamily(post, beside(level, layer.relative(dir)))) mask |= 1 << dir.get2DDataValue();
         }
         return mask;
     }
@@ -670,7 +690,7 @@ public final class PlantGrounding {
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             if (!connected(post, dir)) continue;
             BlockPos sidePos = pos.relative(dir);
-            BlockState side = view.getBlockState(sidePos);
+            BlockState side = beside(level, sidePos);
             // Any block it joins, not only posts: a fence gate is not lowered (drop 0), and the end
             // of a lowered fence's rails would show its inside against it. Against a full block
             // the end face is drawn flush with that block and stays out of sight.
